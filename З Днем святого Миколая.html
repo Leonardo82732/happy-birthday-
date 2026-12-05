@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>З Днем святого Миколая</title>
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#06324a;--t1:#38bdd1;--t2:#7ee8dc;--paper:#e9fbff}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:radial-gradient(ellipse at 50% 20%,#1b6f9e 0%,#0d3f73 45%,#061d3d 100%);font-family:'Marck Script',cursive,sans-serif;color:#fff;
+padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:1}
+#title{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:5;
+font:italic 600 clamp(2rem,8vw,4.2rem)/1.2 'Playfair Display',serif;color:#d9fbff;text-shadow:0 0 28px #2dd4bf;opacity:0;transition:opacity 1.6s}
+#title.on{opacity:1}
+#world{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 35%;
+transition:transform 2.6s cubic-bezier(.5,0,.2,1),opacity 1.6s,filter 1.6s;z-index:2}
+#world::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(#b9f3f5,#7ed0e8);border-radius:50% 50% 0 0/30% 30% 0 0;opacity:.9}
+.nick{position:relative;z-index:3;height:min(64vh,440px);margin-bottom:9vh;opacity:0;transform:translateY(8%) scale(.3);transform-origin:50% 100%;transition:transform 3s ease-out,opacity 1.4s}
+.nick.in{opacity:1;transform:none}
+.nick svg{height:100%;display:block;overflow:visible}
+.nick.in svg{animation:bob .7s ease-in-out 4}
+@keyframes bob{50%{transform:translateY(-10px)}}
+#arm{transform-origin:135px 138px;transition:transform .6s}
+#arm.up{transform:rotate(-125deg)}
+#env{position:fixed;left:50%;top:50%;width:min(80vw,380px);aspect-ratio:3/2;z-index:6;display:none;transform:translate(-50%,-50%);transition:opacity 1s,transform 1s}
+#env.show{display:block}
+#env.gone{opacity:0;transform:translate(-50%,-30%) scale(.8);pointer-events:none}
+.float{width:100%;height:100%;position:relative;perspective:900px;cursor:default;animation:fl 3s ease-in-out infinite}
+#env.ready .float{cursor:pointer}
+#env.ready .float:hover{filter:brightness(1.08)}
+@keyframes fl{50%{transform:translateY(-10px)}}
+.back,.front,.flap,.letter{position:absolute}
+.back{inset:0;background:linear-gradient(#a9eef0,#6fd0e6);border-radius:10px;box-shadow:0 0 50px #2dd4bf99,0 18px 40px #0007}
+.letter{left:6%;right:6%;top:6%;bottom:6%;background:#f4feff;border-radius:6px;z-index:1;transition:transform 1s .5s}
+.front{inset:0;background:linear-gradient(135deg,#5fc6d4,#46b3cc);clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);border-radius:10px;z-index:2}
+.flap{left:0;top:0;width:100%;height:58%;background:linear-gradient(#3fc3d6,#2aa3c4);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .9s;z-index:3}
+.seal{position:absolute;left:50%;top:50%;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(#fff,#bdf5ef);display:flex;align-items:center;justify-content:center;color:#1b8fb0;font-size:clamp(1rem,5vw,1.7rem);z-index:4;box-shadow:0 0 18px #fff;transition:opacity .4s}
+#env.open .flap{transform:rotateX(180deg)}
+#env.open .letter{transform:translateY(-45%)}
+#env.open .seal{opacity:0}
+#hint{position:fixed;left:0;right:0;bottom:calc(14vh + env(safe-area-inset-bottom,0));text-align:center;z-index:7;font-size:clamp(1.6rem,6vw,2.4rem);color:#d9fbff;text-shadow:0 0 16px #2dd4bf;opacity:0;pointer-events:none;transition:opacity 1s}
+#hint.on{opacity:1;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+#card{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:18px;background:#04223a99;backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity 1.2s}
+#card.on{opacity:1;pointer-events:auto}
+.paper{width:min(100%,580px);max-height:88vh;overflow:auto;padding:clamp(22px,6vw,44px);border-radius:18px;color:var(--ink);text-align:center;
+background:linear-gradient(160deg,#f3feff,#c9f3f4 60%,#a6e3ee);border:2px solid var(--t2);box-shadow:0 0 60px #2dd4bf88,inset 0 0 40px #fff8;font-size:clamp(1.25rem,4.6vw,1.7rem);line-height:1.5}
+.paper p{margin:.7em 0;opacity:0;transform:translateY(12px)}
+#card.on .paper p{animation:rise 1.3s forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.paper h2{margin:0 0 .2em;font-size:1.5em;font-weight:400;color:#0a6e8a;opacity:0}
+#card.on h2{animation:rise 1.3s .3s forwards}
+.paper .big{font-size:1.25em;color:#0a6e8a}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div id="title">Вітаю з днем<br>святого Миколая</div>
+
+<div id="world">
+  <div class="nick" id="nick">
+    <svg viewBox="0 0 200 320" aria-hidden="true">
+      <circle cx="100" cy="85" r="62" fill="#7ee8dc" opacity=".22"/>
+      <path d="M46 50 Q46 28 68 34" stroke="#f5d36b" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <line x1="46" y1="50" x2="46" y2="305" stroke="#f5d36b" stroke-width="5" stroke-linecap="round"/>
+      <path d="M60 130 Q100 108 140 130 L168 302 L32 302 Z" fill="#1f5fae"/>
+      <rect x="92" y="122" width="16" height="180" fill="#2dd4bf"/>
+      <rect x="32" y="286" width="136" height="16" fill="#2dd4bf"/>
+      <ellipse cx="100" cy="132" rx="46" ry="14" fill="#2dd4bf"/>
+      <path d="M62 135 L50 205 L68 208 L84 150Z" fill="#1a54a0"/>
+      <circle cx="49" cy="208" r="9" fill="#ffd9b8"/>
+      <circle cx="100" cy="88" r="26" fill="#ffd9b8"/>
+      <path d="M74 90 Q100 175 126 90 Q100 110 74 90Z" fill="#fff"/>
+      <circle cx="91" cy="84" r="2.6" fill="#173a5e"/><circle cx="109" cy="84" r="2.6" fill="#173a5e"/>
+      <circle cx="85" cy="94" r="4" fill="#ffb4a0" opacity=".7"/><circle cx="115" cy="94" r="4" fill="#ffb4a0" opacity=".7"/>
+      <path d="M72 68 L100 6 L128 68 Z" fill="#f1fbff" stroke="#2dd4bf" stroke-width="2"/>
+      <rect x="72" y="60" width="56" height="10" fill="#2dd4bf"/>
+      <path d="M100 24v22M90 34h20" stroke="#f5d36b" stroke-width="4" stroke-linecap="round"/>
+      <g id="arm"><path d="M132 135 L170 192 L154 202 L122 150Z" fill="#1a54a0"/><circle id="hand" cx="163" cy="199" r="9" fill="#ffd9b8"/></g>
+    </svg>
+  </div>
+</div>
+
+<div id="env" aria-label="Конверт">
+  <div class="float" id="float">
+    <div class="back"></div><div class="letter"></div><div class="front"></div><div class="flap"></div><div class="seal">❄</div>
+  </div>
+</div>
+<div id="hint">Натисни на конверт</div>
+
+<div id="card">
+  <div class="paper">
+    <h2>Привіт, мамо,</h2>
+    <p style="animation-delay:1s">вітаю тебе з днем святого Миколая!</p>
+    <p style="animation-delay:2.6s">Я вирішив, що не тільки ти маєш вітати нас з Миколаєм, тому прийми мій скромний подарунок, який в тебе захований під подушкою, і насолоджуйся.</p>
+    <p style="animation-delay:5s">І ще пробач, якщо я щось зробив не так. Я знаю, я не самий найкращий син, часто роблю великі помилки,</p>
+    <p class="big" style="animation-delay:7.4s">зате я точно знаю, що ти найкраща матір!!!!</p>
+  </div>
+</div>
+
+<script>
+// Сніг
+const cv=document.getElementById('snow'),cx=cv.getContext('2d');let W,H,fl=[];
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+rs();addEventListener('resize',rs);
+for(let i=0;i<90;i++)fl.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.6+.8,s:Math.random()*.8+.4,d:Math.random()*6});
+(function tick(){cx.clearRect(0,0,W,H);cx.fillStyle='rgba(235,255,255,.85)';
+for(const f of fl){f.y+=f.s;f.d+=.01;f.x+=Math.sin(f.d)*.4;if(f.y>H){f.y=-5;f.x=Math.random()*W}
+cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}requestAnimationFrame(tick)})();
+
+// Сценарій
+const $=id=>document.getElementById(id);
+const title=$('title'),nick=$('nick'),arm=$('arm'),env=$('env'),world=$('world'),hint=$('hint'),card=$('card');
+let ready=false,opened=false,idle;
+
+setTimeout(()=>title.classList.add('on'),400);
+setTimeout(()=>title.classList.remove('on'),4200);
+setTimeout(()=>nick.classList.add('in'),5200);
+setTimeout(()=>arm.classList.add('up'),8600);
+setTimeout(throwEnv,9100);
+
+function throwEnv(){
+  const r=$('hand').getBoundingClientRect();
+  const dx=r.left+r.width/2-innerWidth/2, dy=r.top+r.height/2-innerHeight/2;
+  const base='translate(-50%,-50%) ';
+  env.classList.add('show');
+  world.style.transform='scale(1.9) translateY(6%)';
+  const a=env.animate([
+    {transform:base+`translate(${dx}px,${dy}px) scale(.1) rotate(-40deg)`,opacity:1},
+    {transform:base+`translate(${dx*.4}px,${dy*.4-130}px) scale(.5) rotate(200deg)`,offset:.5,opacity:1},
+    {transform:base+'scale(1) rotate(0deg)',opacity:1}
+  ],{duration:1700,easing:'ease-out',fill:'forwards'});
+  setTimeout(()=>arm.classList.remove('up'),700);
+  a.onfinish=()=>{
+    a.commitStyles&&0;a.cancel();
+    world.style.opacity='.25';world.style.filter='blur(3px)';
+    env.classList.add('ready');ready=true;
+    idle=setTimeout(()=>{if(!opened)hint.classList.add('on')},40000);
+  };
+}
+
+$('float').addEventListener('click',()=>{
+  if(!ready||opened)return;
+  opened=true;clearTimeout(idle);hint.classList.remove('on');
+  env.classList.add('open');
+  setTimeout(()=>{card.classList.add('on');env.classList.add('gone')},1700);
+});
+</script>
+</body>
+</html>
